@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<title>Classified · Operation Mastery</title>
+<!-- Installable app (Add to Home Screen) -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Classified">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --card: #131315;
+    --card2: #1a1a1d;
+    --text: #e9e4da;
+    --muted: #8b857c;
+    --line: #2a2a2e;
+    --red: #c1121f;
+    --red2: #ff2d3b;
+    --gold: #c9a14a;
+    --gold2: #f1d58a;
+    --prog: #e0772b;
+    --serif: "Cinzel", Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text);
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(193, 18, 31, .22), transparent 55%),
+      radial-gradient(ellipse at 50% 120%, rgba(201, 161, 74, .08), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    font: 15px/1.45 "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 640px; margin: 0 auto;
+    padding: calc(22px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+             calc(48px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  }
+
+  header { text-align: center; margin-bottom: 18px; position: relative; }
+  .crest { font-size: 11px; letter-spacing: .45em; color: var(--red2); text-transform: uppercase; font-weight: 700; }
+  .opname { font-family: var(--serif); font-size: 13px; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; margin-top: 2px; }
+  .file-no { font-size: 10px; letter-spacing: .2em; color: var(--muted); margin-top: 6px; font-family: ui-monospace, Consolas, monospace; }
+  .topsecret {
+    position: absolute; right: 2px; top: 84px; transform: rotate(14deg);
+    font-family: var(--serif); font-weight: 900; font-size: 11px; letter-spacing: .18em; color: var(--red2);
+    border: 2px solid var(--red2); padding: 2px 6px; opacity: .8; text-transform: uppercase;
+  }
+  @media (max-width: 480px) {
+    h1 { font-size: 30px; }
+    .topsecret { top: 84px; right: 0; font-size: 9px; }
+    .ring { width: 84px; height: 84px; }
+    .ring b { width: 68px; height: 68px; font-size: 20px; }
+    .summary { gap: 14px; padding: 14px 12px; }
+    .tbtn { padding: 12px 8px; }
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 900; font-size: 34px; letter-spacing: .14em;
+    margin: 4px 0 2px; text-transform: uppercase;
+    background: linear-gradient(180deg, #fff 0%, #d9d2c3 60%, #8b857c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .rule { display: flex; align-items: center; gap: 10px; justify-content: center; color: var(--red); font-size: 12px; }
+  .rule::before, .rule::after { content: ""; height: 1px; width: 70px; background: linear-gradient(90deg, transparent, var(--red)); }
+  .rule::after { transform: scaleX(-1); }
+  .motto { font-style: italic; color: var(--muted); font-size: 13px; margin-top: 8px; min-height: 19px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 8px; }
+  .tab {
+    flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    border-radius: 4px; padding: 10px 12px; font: inherit; cursor: pointer; text-align: left;
+    font-family: var(--serif); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px;
+    transition: border-color .2s, color .2s;
+  }
+  .tab small { display: block; font-family: "Inter", sans-serif; letter-spacing: 0; text-transform: none; font-weight: 500; font-size: 12px; }
+  .tab.on { border-color: var(--red); color: var(--text); box-shadow: 0 0 0 1px var(--red), 0 0 22px rgba(193, 18, 31, .25); }
+  .tab.on small { color: var(--gold); }
+  .span { font-size: 12px; color: var(--muted); margin: 0 2px 14px; letter-spacing: .02em; }
+
+  .summary {
+    display: flex; gap: 18px; align-items: center; background: linear-gradient(180deg, var(--card2), var(--card));
+    border: 1px solid var(--line); border-top: 2px solid var(--red); border-radius: 4px; padding: 16px; margin-bottom: 20px;
+  }
+  .ring {
+    --p: 0; width: 92px; height: 92px; border-radius: 50%; flex: none;
+    background: conic-gradient(var(--gold) calc(var(--p) * 1%), #26262a 0);
+    display: grid; place-items: center; box-shadow: 0 0 24px rgba(201, 161, 74, .15);
+  }
+  .ring b {
+    width: 74px; height: 74px; border-radius: 50%; background: var(--bg);
+    display: grid; place-items: center; font-family: var(--serif); font-size: 22px; color: var(--gold2);
+  }
+  .ring b small { display: block; font-size: 8px; letter-spacing: .2em; color: var(--muted); margin-top: -18px; }
+  .counts { display: flex; gap: 16px; font-size: 11px; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; text-transform: uppercase; letter-spacing: .1em; }
+  .counts strong { color: var(--text); font-size: 20px; display: block; font-family: var(--serif); letter-spacing: 0; }
+  .counts .k strong { color: var(--gold2); }
+  .line2 { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .line2 strong { color: var(--text); font-weight: 600; }
+  .line2 .lbl { color: var(--red2); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .1em; margin-right: 4px; }
+  .pace { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 2px; margin-top: 8px; text-transform: uppercase; letter-spacing: .1em; }
+  .pace.ok { background: rgba(201, 161, 74, .12); color: var(--gold2); border: 1px solid rgba(201, 161, 74, .4); }
+  .pace.late { background: rgba(193, 18, 31, .15); color: var(--red2); border: 1px solid var(--red); animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 14px rgba(255, 45, 59, .45); } }
+
+  .legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin: -6px 0 16px; flex-wrap: wrap; text-transform: uppercase; letter-spacing: .08em; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .dot { width: 14px; height: 14px; border-width: 2px; font-size: 8px; }
+
+  .phase {
+    font-family: var(--serif); font-size: 12px; font-weight: 700; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--gold); margin: 22px 0 10px 44px; display: flex; align-items: center; gap: 10px;
+  }
+  .phase::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(201, 161, 74, .5), transparent); }
+  .phase:first-child { margin-top: 0; }
+
+  .module { position: relative; padding-left: 44px; margin-bottom: 12px; }
+  .module::before { content: ""; position: absolute; left: 16px; top: 36px; bottom: -14px; width: 2px; background: var(--line); }
+  .module.done::before { background: linear-gradient(var(--gold), rgba(201, 161, 74, .3)); }
+  .node {
+    position: absolute; left: 0; top: 8px; width: 34px; height: 34px; transform: rotate(45deg);
+    display: grid; place-items: center; background: var(--card); border: 2px solid var(--line);
+  }
+  .node span { transform: rotate(-45deg); font-family: var(--serif); font-weight: 700; font-size: 13px; color: var(--muted); }
+  .module.active .node, .module.now .node { border-color: var(--red); box-shadow: 0 0 14px rgba(193, 18, 31, .45); }
+  .module.active .node span, .module.now .node span { color: var(--red2); }
+  .module.done .node { background: radial-gradient(circle at 35% 30%, var(--gold2), var(--gold) 55%, #7a5e22); border-color: var(--gold2); }
+  .module.done .node span { color: #1a1408; }
+
+  .mcard { background: var(--card); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; position: relative; }
+  .module.now .mcard { border-color: var(--red); box-shadow: 0 0 26px rgba(193, 18, 31, .18); }
+  .module.done .mcard { border-color: rgba(201, 161, 74, .45); }
+  .stamp {
+    position: absolute; right: 54px; top: 8px; transform: rotate(-12deg);
+    font-family: var(--serif); font-weight: 900; font-size: 15px; letter-spacing: .2em; color: var(--red2);
+    border: 2px solid var(--red2); padding: 1px 8px; opacity: .85; pointer-events: none;
+  }
+  .mhead { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; padding: 12px 14px; cursor: pointer; display: block; }
+  .mtitle { display: flex; justify-content: space-between; gap: 8px; font-family: var(--serif); font-weight: 700; letter-spacing: .04em; }
+  .mtitle > span { color: var(--muted); font-weight: 500; font-size: 13px; white-space: nowrap; font-family: "Inter", sans-serif; }
+  .msub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .mtitle .badge { background: var(--red); color: #fff; font-family: "Inter", sans-serif; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 2px; margin-left: 8px; letter-spacing: .1em; text-transform: uppercase; vertical-align: 2px; }
+  .bar { height: 4px; background: #26262a; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--red), var(--red2)); transition: width .4s; }
+  .module.done .bar i { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+
+  .topics { list-style: none; margin: 0; padding: 0 6px 6px; border-top: 1px solid var(--line); }
+  .topic { display: flex; align-items: center; gap: 4px; }
+  .tbtn {
+    flex: 1; display: flex; align-items: center; gap: 12px; border: 0; background: none;
+    font: inherit; color: inherit; text-align: left; padding: 10px 8px; border-radius: 3px; cursor: pointer;
+    transition: background .15s;
+  }
+  .tbtn:hover { background: var(--card2); }
+  .tbody { flex: 1; min-width: 0; }
+  .tday { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .today .tday { color: var(--red2); font-weight: 700; }
+  .dot {
+    flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #4a4a50;
+    display: grid; place-items: center; font-size: 12px; font-weight: 900;
+  }
+  .s1 .dot { border-color: var(--prog); box-shadow: 0 0 10px rgba(224, 119, 43, .5); background: radial-gradient(circle, var(--prog) 30%, transparent 34%); }
+  .s2 .dot {
+    border-color: var(--gold2); color: #1a1408;
+    background: radial-gradient(circle at 35% 30%, var(--gold2), var(--gold) 55%, #7a5e22);
+    box-shadow: 0 0 10px rgba(201, 161, 74, .45);
+  }
+  .s2 .tname { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+  .tmeta { font-size: 11px; color: var(--muted); white-space: nowrap; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+  .s1 .tmeta { color: var(--prog); }
+  .s2 .tmeta { color: var(--gold); }
+  .late .tmeta { color: var(--red2); }
+  .late .dot { border-color: var(--red); }
+  .exam .tname { font-weight: 700; color: #fff; }
+  .s2.exam .tname { color: var(--muted); }
+  .hit { animation: hit .7s ease-out; }
+  @keyframes hit { 0% { background: rgba(255, 45, 59, .55); } 100% { background: transparent; } }
+  .s2 .hit .dot, .hit.s2 .dot { animation: coin .6s ease-out; }
+  @keyframes coin { 0% { transform: scale(.3) rotateY(0); } 60% { transform: scale(1.35) rotateY(360deg); } 100% { transform: scale(1) rotateY(360deg); } }
+
+  .del { border: 0; background: none; color: var(--red2); font-size: 20px; width: 34px; height: 34px; border-radius: 3px; cursor: pointer; flex: none; }
+  .add { display: flex; gap: 6px; padding: 6px 8px 8px; }
+  .add input, .newmod input {
+    flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 3px;
+    background: var(--bg); color: var(--text);
+  }
+  .btn {
+    font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    padding: 8px 12px; border-radius: 3px; cursor: pointer; font-size: 13px;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: var(--red); color: #fff; border-color: var(--red); }
+  .mdel { color: var(--red2); border-color: rgba(193, 18, 31, .5); margin: 0 8px 10px; font-size: 12px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .newmod { display: flex; gap: 6px; margin: 4px 0 0 44px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 30px); opacity: 0;
+    background: #000; border: 1px solid var(--gold); color: var(--gold2); padding: 12px 18px; border-radius: 3px;
+    font-family: var(--serif); font-weight: 700; letter-spacing: .06em; text-align: center; max-width: 90vw;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .7), 0 0 30px rgba(201, 161, 74, .2);
+    transition: opacity .25s, transform .25s; pointer-events: none; z-index: 10;
+  }
+  .toast small { display: block; font-family: "Inter", sans-serif; font-weight: 500; color: var(--muted); letter-spacing: 0; font-size: 12px; margin-top: 2px; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.big { border-color: var(--red2); color: #fff; font-size: 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, .7), 0 0 40px rgba(255, 45, 59, .4); }
+  .flash { position: fixed; inset: 0; background: radial-gradient(circle, rgba(255, 45, 59, .0), rgba(193, 18, 31, .45)); pointer-events: none; opacity: 0; z-index: 9; }
+  .flash.go { animation: flash .6s ease-out; }
+  @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="flash" id="flash"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+const KEY = 'learning-path-v2';
+
+// Syllabus taken from the two study plans:
+// "Excel Mastery Program: Zero to Job-Ready" and "English Mastery: 24-Week Study Schedule".
+// Excel weeks list Mon–Fri lessons and the Saturday test; each gets its own date.
+// English weeks list the week's focus topics and its Saturday output task.
+const SYLLABUS = {
+  excel: {
+    name: 'Excel Mastery',
+    span: '30 Nov 2026 – 24 Jan 2027 · 8 weeks · ~70 min a day · Sunday rest',
+    daily: true,
+    weeks: [
+      ['Level 1 · Foundations', 'Foundations', '2026-11-30', [
+        'Interface, cells, rows, columns, data entry', 'Formatting, number formats, borders',
+        'SUM, AVERAGE, MIN, MAX, COUNT, AutoSum', 'Cell references, AutoFill, Paste Special',
+        'Sort, filter, freeze panes, Find & Replace, Excel Tables', '📝 Level 1 exam (pass 75%)']],
+      ['Level 2 · Core job skills', 'Logic and conditions', '2026-12-07', [
+        'Relative vs absolute references ($)', 'IF', 'AND, OR, nested IF, IFS',
+        'COUNTIF, SUMIF, AVERAGEIF', 'COUNTIFS, SUMIFS, AVERAGEIFS', '📝 Weekly quiz (pass 70%)']],
+      ['Level 2 · Core job skills', 'Cleaning and control', '2026-12-14', [
+        'LEFT, RIGHT, MID, LEN, TRIM', 'CONCAT, TEXTJOIN, SUBSTITUTE, Text to Columns, Flash Fill',
+        'Dates: TODAY, DATEDIF, EDATE, WORKDAY, TEXT', 'Conditional formatting, data validation dropdowns',
+        'Remove Duplicates, named ranges, data cleaning drill', '📝 Level 2 exam (pass 75%)']],
+      ['Level 3 · Lookups and analysis', 'Lookups', '2026-12-21', [
+        'VLOOKUP exact match', 'VLOOKUP traps, HLOOKUP', 'MATCH and INDEX',
+        'INDEX-MATCH, IFERROR', 'XLOOKUP', '📝 Weekly quiz (pass 70%)']],
+      ['Level 3 · Lookups and analysis', 'PivotTables and charts', '2026-12-28', [
+        'PivotTable basics', 'Grouping, % of total, calculated fields', 'Slicers and timelines',
+        'Column, line, pie and combo charts', 'PivotCharts, print setup', '📝 Level 3 exam (pass 75%)']],
+      ['Level 4 · Advanced and job-ready', 'Modern Excel', '2027-01-04', [
+        'UNIQUE, SORT, FILTER', 'SORTBY, SEQUENCE, spill ranges', 'LET and formula auditing',
+        'Power Query: import and clean', 'Power Query: merge and append', '📝 Weekly quiz (pass 70%)']],
+      ['Level 4 · Advanced and job-ready', 'Analysis and dashboards', '2027-01-11', [
+        'Data model & relationships (Power Pivot intro)', 'Protection, Goal Seek, scenarios',
+        'Dashboard design with KPIs and slicers', 'Macro recorder basics', 'Keyboard shortcut mastery',
+        '📝 Weekly quiz (pass 70%)']],
+      ['Level 4 · Advanced and job-ready', 'Capstone and interview', '2027-01-18', [
+        'Capstone 1: Batch performance dashboard', 'Capstone 2: Messy data cleanup (2,000 rows)',
+        'Capstone 3: Fee and revenue report', 'Top 30 Excel interview questions', 'Timed mock test',
+        '🏁 Final exam (pass 80%)']]
+    ]
+  },
+  english: {
+    name: 'English Mastery',
+    span: '1 Dec 2026 – 17 May 2027 · 24 weeks · 1 hour a day',
+    daily: false,
+    weeks: [
+      ['Phase 1 · Foundations', 'Alphabet and sounds', '2026-12-01', [
+        'Alphabet and letter names', 'The 44 English sounds', 'Vowels vs consonants',
+        '🎯 Spell your name, city and job aloud; read a 5-line text with correct sounds']],
+      ['Phase 1 · Foundations', 'Stress, numbers and time', '2026-12-08', [
+        'Word stress and syllables', 'The 100 most common words', 'Numbers, days, months, time',
+        '🎯 Say the time, date and phone number without hesitation']],
+      ['Phase 1 · Foundations', 'Parts of speech and simple sentences', '2026-12-15', [
+        'Parts of speech (noun, verb, adjective, adverb, preposition)', 'Subject + verb + object', 'am / is / are',
+        '🎯 10 correct simple sentences about yourself and your work']],
+      ['Phase 1 · Foundations', 'Articles and Present Simple', '2026-12-22', [
+        'Articles (a / an / the)', 'Plurals, this / that, some / any', 'Present Simple',
+        '🎯 Introduce yourself in 8 sentences', '📝 Phase 1 test (pass 80%)']],
+      ['Phase 2 · Core grammar', 'Present Continuous', '2026-12-29', [
+        'Present Continuous vs Present Simple', 'Adverbs of frequency', 'Daily routine vocabulary',
+        '🎯 Describe a normal day and what you are doing now']],
+      ['Phase 2 · Core grammar', 'Past Simple', '2027-01-05', [
+        'Past Simple: regular and irregular verbs', 'Time expressions (yesterday, ago, last)',
+        '🎯 Tell a 10-sentence story about last weekend']],
+      ['Phase 2 · Core grammar', 'Questions and negatives', '2027-01-12', [
+        'Questions with do / does / did', 'Wh-words and question tags', 'Negatives',
+        '🎯 Ask 15 correct questions on any topic']],
+      ['Phase 2 · Core grammar', 'Future and modals', '2027-01-19', [
+        'Future: will, going to, present continuous for plans', 'Modal verbs (can, could, should, must)',
+        '🎯 Make a plan for next month in 10 sentences']],
+      ['Phase 2 · Core grammar', 'Present Perfect', '2027-01-26', [
+        'Present Perfect vs Past Simple', 'have done, since, for, already, yet',
+        '🎯 Describe your career so far using both tenses']],
+      ['Phase 2 · Core grammar', 'Prepositions and comparisons', '2027-02-02', [
+        'Prepositions of time and place', 'Comparatives and superlatives', '📝 Phase 2 test (pass 80%)']],
+      ['Phase 3 · Building fluency', 'Linking words', '2027-02-09', [
+        'Linking words (and, but, because, so, however, although)', 'Sentence variety',
+        '🎯 Write a 6-sentence paragraph with 3 different connectors']],
+      ['Phase 3 · Building fluency', 'Conditionals', '2027-02-16', [
+        'Conditionals: zero, first, second', 'wish and if-only basics',
+        '🎯 Give advice and talk about possibilities in 10 sentences']],
+      ['Phase 3 · Building fluency', 'Past tenses and storytelling', '2027-02-23', [
+        'Past Continuous', 'Past Perfect', 'Storytelling structure (beginning, problem, end)',
+        '🎯 Tell a 2-minute story aloud']],
+      ['Phase 3 · Building fluency', 'Phrasal verbs and collocations', '2027-03-02', [
+        'Phrasal verbs (30 most common)', 'Collocations (make / do / take / have)',
+        '🎯 Use 15 phrasal verbs correctly in your own sentences']],
+      ['Phase 3 · Building fluency', 'Passive, reported speech, relative clauses', '2027-03-09', [
+        'Passive voice', 'Reported speech', 'Relative clauses (who, which, that)',
+        '🎯 Report a conversation and describe a process']],
+      ['Phase 3 · Building fluency', 'Everyday conversation', '2027-03-16', [
+        'Opinions, agreeing and disagreeing', 'Small talk',
+        '🎯 Hold a 3-minute conversation with Claude', '📝 Phase 3 test (pass 80%)']],
+      ['Phase 4 · Professional fluency', 'Professional emails', '2027-03-23', [
+        'Subject lines and tone', 'Requests and follow-ups', 'Apologies',
+        '🎯 Write 3 emails (request, reply, complaint) with no errors']],
+      ['Phase 4 · Professional fluency', 'Meetings', '2027-03-30', [
+        'Opening a meeting and giving updates', 'Interrupting politely', 'Asking for clarification',
+        '🎯 Lead a 3-minute mock update meeting']],
+      ['Phase 4 · Professional fluency', 'Advanced vocabulary', '2027-04-06', [
+        '100 academic and business words', 'Word families (decide, decision, decisive)',
+        '🎯 Use 20 new words correctly in context']],
+      ['Phase 4 · Professional fluency', 'Idioms and register', '2027-04-13', [
+        'Idioms and natural expressions', 'Formal vs informal register', 'Avoiding common Indian-English errors',
+        '🎯 Rewrite a formal and an informal version of one message']],
+      ['Phase 4 · Professional fluency', 'Speaking clearly', '2027-04-20', [
+        'Pace, pauses and intonation', 'Linking sounds', 'Shadowing a news or TED-style clip',
+        '🎯 Record a 2-minute talk and self-review it']],
+      ['Phase 4 · Professional fluency', 'Interview English', '2027-04-27', [
+        'Describing strengths, experience and achievements', 'STAR answers',
+        '🎯 Answer 5 common interview questions fluently']],
+      ['Phase 4 · Professional fluency', 'Presentations', '2027-05-04', [
+        'Presentation structure', 'Signposting phrases', 'Handling questions',
+        '🎯 Deliver a 5-minute presentation']],
+      ['Phase 4 · Professional fluency', 'Final review', '2027-05-11', [
+        'Full review of weak areas', 'Final speaking assessment', '🏁 Final test (pass 85%)',
+        '🎯 Plan the next stage']]
+    ]
+  }
+};
+
+// Original motivational lines.
+const MOTTOS = [
+  'Every topic is a contract. Every contract gets finished.',
+  'Discipline is quiet. Results are loud.',
+  'No one is coming to do the work for you.',
+  'The hardest part was showing up. You did. Now finish.',
+  'Excuses don\'t leave a mark. Effort does.',
+  'Consistency is the only weapon that never jams.',
+  'Today\'s work is tomorrow\'s reputation.',
+  'Be the one they underestimated.'
+];
+const KILL_LINES = [
+  'Contract closed.', 'Another one down.', 'Clean work.', 'No loose ends.',
+  'Marked. Executed. Next.', 'That one never stood a chance.', 'Precise. Efficient. Done.',
+  'One less target on the board.', 'The file remembers.'
+];
+const EXAM_LINES = ['Trial survived.', 'Exam conquered.', 'They tested you. You answered.'];
+const HUNT_LINES = ['Target acquired.', 'The hunt begins.', 'Locked on.'];
+
+// ---------- dates ----------
+const pad = x => String(x).padStart(2, '0');
+const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (iso, n) => { const d = parse(iso); d.setDate(d.getDate() + n); return toISO(d); };
+const fmt = (iso, opts) => parse(iso).toLocaleDateString('en-GB', opts);
+const fmtDay = iso => fmt(iso, { weekday: 'short', day: 'numeric', month: 'short' });
+const fmtShort = iso => fmt(iso, { day: 'numeric', month: 'short' });
+const TODAY = toISO(new Date());
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+// ---------- state ----------
+let n = 0;
+const uid = () => Date.now().toString(36) + (n++).toString(36);
+const isExam = name => /^(📝|🏁)/.test(name);
+// Display icons for the theme: test = ⚔, final = ☠, output task = 🎯
+const show = name => name.replace(/^📝/, '⚔').replace(/^🏁/, '☠');
+
+function freshState() {
+  const s = { active: 'excel', tracks: {} };
+  for (const k in SYLLABUS) {
+    const meta = SYLLABUS[k];
+    s.tracks[k] = {
+      modules: meta.weeks.map(([phase, title, start, topics], i) => {
+        const end = addDays(start, 5); // Saturday = test / output day
+        return {
+          id: uid(), phase, title: `Week ${i + 1} · ${title}`, start, end,
+          open: TODAY >= start && TODAY <= addDays(start, 6),
+          topics: topics.map((name, d) => ({
+            id: uid(), name, status: 0, doneAt: null,
+            date: meta.daily ? addDays(start, d) : null
+          }))
+        };
+      })
+    };
+    if (!s.tracks[k].modules.some(m => m.open)) s.tracks[k].modules[0].open = true;
+  }
+  return s;
+}
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!state || !state.tracks) state = freshState();
+let editing = false;
+let lastHit = null;
+const motto = pick(MOTTOS);
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dueOf = (t, m) => t.date || m.end || null;
+const isLate = (t, m) => t.status !== 2 && dueOf(t, m) && dueOf(t, m) < TODAY;
+const isNow = m => m.start && TODAY >= m.start && TODAY <= addDays(m.start, 6);
+
+function stats(k) {
+  const mods = state.tracks[k].modules;
+  const all = mods.flatMap(m => m.topics.map(t => ({ t, m })));
+  const t = all.length, d = all.filter(x => x.t.status === 2).length, p = all.filter(x => x.t.status === 1).length;
+  return { all, t, d, p, left: t - d - p, pct: t ? Math.round(d / t * 100) : 0, late: all.filter(x => isLate(x.t, x.m)).length };
+}
+
+let toastTimer;
+function toast(text, sub, big) {
+  const el = document.getElementById('toast');
+  el.innerHTML = esc(text) + (sub ? `<small>${esc(sub)}</small>` : '');
+  el.className = 'toast show' + (big ? ' big' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = 'toast' + (big ? ' big' : ''), big ? 3200 : 1800);
+}
+function flash() {
+  const f = document.getElementById('flash');
+  f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+}
+
+function render() {
+  const k = state.active, meta = SYLLABUS[k], track = state.tracks[k];
+  const st = stats(k);
+  const todays = st.all.filter(x => x.t.date === TODAY && x.t.status !== 2);
+  const nowMod = track.modules.find(isNow);
+  const next = (st.all.find(x => x.t.status === 1) || st.all.find(x => x.t.status === 0) || {}).t;
+
+  let html = `<header>
+    <div class="crest">Top Secret · Eyes Only</div>
+    <h1>Classified</h1>
+    <div class="opname">Operation Mastery</div>
+    <div class="topsecret">Top Secret</div>
+    <div class="file-no">FILE Nº 0730-X · STATUS: ACTIVE</div>
+    <div class="rule">✦</div>
+    <div class="motto">${esc(motto)}</div>
+  </header>`;
+
+  html += `<div class="tabs">` + Object.keys(SYLLABUS).map(key =>
+    `<button class="tab ${key === k ? 'on' : ''}" data-act="tab" data-k="${key}">
+      ${SYLLABUS[key].name}<small>${stats(key).pct}% executed</small></button>`).join('') + `</div>`;
+  html += `<div class="span">${meta.span}</div>`;
+
+  let focus = '';
+  if (todays.length) focus = `<span class="lbl">Today's target</span><strong>${todays.map(x => esc(show(x.t.name))).join(', ')}</strong>`;
+  else if (nowMod) focus = `<span class="lbl">This week</span><strong>${esc(nowMod.title)}</strong>`;
+  else if (track.modules[0] && track.modules[0].start > TODAY) focus = `<span class="lbl">Begins</span><strong>${fmtDay(track.modules[0].start)}</strong>`;
+
+  html += `<div class="summary">
+    <div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div>
+    <div>
+      <div class="counts">
+        <div class="k"><strong>${st.d}</strong>Executed</div>
+        <div><strong>${st.p}</strong>Hunting</div>
+        <div><strong>${st.left}</strong>Open</div>
+      </div>
+      ${focus ? `<div class="line2">${focus}</div>` : ''}
+      <div class="line2">${next && todays.some(x => x.t === next) ? '' : next ? `<span class="lbl">Next</span><strong>${esc(show(next.name))}</strong>` : (st.t ? '☠ Every contract closed. Legendary.' : 'Add some topics to get started.')}</div>
+      ${st.t ? (st.late ? `<span class="pace late">⚠ ${st.late} contract${st.late > 1 ? 's' : ''} overdue — no excuses</span>`
+                        : `<span class="pace ok">✦ Clean record</span>`) : ''}
+    </div>
+  </div>`;
+
+  html += `<div class="legend">
+    <span class="s0"><i class="dot"></i>Open</span>
+    <span class="s1"><i class="dot"></i>Hunting</span>
+    <span class="s2"><i class="dot">✓</i>Executed</span>
+    <span>Tap a target to advance it</span>
+  </div>`;
+
+  let lastPhase = null;
+  html += `<div class="path">` + track.modules.map((m, i) => {
+    let out = '';
+    if (m.phase && m.phase !== lastPhase) out += `<div class="phase">${esc(m.phase)}</div>`;
+    lastPhase = m.phase;
+    const s = { t: m.topics.length, d: m.topics.filter(t => t.status === 2).length, p: m.topics.filter(t => t.status === 1).length };
+    s.pct = s.t ? Math.round(s.d / s.t * 100) : 0;
+    const stage = s.t && s.d === s.t ? 'done' : (s.d || s.p ? 'active' : 'todo');
+    const now = isNow(m);
+    const open = m.open || editing;
+    const dates = m.start ? `${fmtShort(m.start)} – ${fmtShort(m.end)}` : '';
+    return out + `<div class="module ${stage} ${now ? 'now' : ''}">
+      <div class="node"><span>${stage === 'done' ? '✓' : i + 1}</span></div>
+      <div class="mcard">
+        ${stage === 'done' ? '<div class="stamp">Cleared</div>' : ''}
+        <button class="mhead" data-act="toggle" data-m="${m.id}" aria-expanded="${open}">
+          <div class="mtitle"><div>${esc(m.title)}${now ? '<span class="badge">Active</span>' : ''}</div><span>${s.d}/${s.t} ${open ? '▴' : '▾'}</span></div>
+          ${dates ? `<div class="msub">${dates}</div>` : ''}
+          <div class="bar"><i style="width:${s.pct}%"></i></div>
+        </button>
+        ${open ? `<ul class="topics">` + m.topics.map(t => {
+          const late = isLate(t, m);
+          const meta = t.status === 2 && t.doneAt ? 'Executed ' + fmtShort(t.doneAt.slice(0, 10))
+                     : t.status === 1 ? 'Hunting' : late ? 'Overdue' : '';
+          return `<li class="topic s${t.status} ${late ? 'late' : ''} ${t.date === TODAY ? 'today' : ''} ${isExam(t.name) ? 'exam' : ''}">
+            <button class="tbtn ${lastHit === t.id ? 'hit' : ''}" data-act="cycle" data-m="${m.id}" data-t="${t.id}">
+              <i class="dot">${t.status === 2 ? '✓' : ''}</i>
+              <span class="tbody">
+                ${t.date ? `<span class="tday">${t.date === TODAY ? 'Today · ' : ''}${fmtDay(t.date)}</span>` : ''}
+                <span class="tname">${esc(show(t.name))}</span>
+              </span>
+              <span class="tmeta">${meta}</span>
+            </button>
+            ${editing ? `<button class="del" title="Remove topic" data-act="del" data-m="${m.id}" data-t="${t.id}">×</button>` : ''}
+          </li>`;
+        }).join('') + `</ul>
+          ${editing ? `<form class="add" data-act="add" data-m="${m.id}">
+              <input name="name" placeholder="Add a topic…" required maxlength="120">
+              <button class="btn primary">Add</button></form>
+            <button class="btn mdel" data-act="delmod" data-m="${m.id}">Delete this week</button>` : ''}` : ''}
+      </div>
+    </div>`;
+  }).join('') + `</div>`;
+
+  if (editing) {
+    html += `<form class="newmod" data-act="addmod">
+      <input name="title" placeholder="New week or module name…" required maxlength="80">
+      <button class="btn primary">Add</button></form>`;
+  }
+
+  html += `<div class="tools">
+    <button class="btn ${editing ? 'primary' : ''}" data-act="edit">${editing ? 'Done editing' : '✏️ Edit syllabus'}</button>
+    <button class="btn" data-act="export">⬇ Backup</button>
+    <button class="btn" data-act="import">⬆ Restore</button>
+    <button class="btn" data-act="reset">Reset</button>
+  </div>
+  <p class="hint">⚔ = test · 🎯 = Saturday output task · ☠ = final exam. Progress saves automatically on this device; use Backup to keep a copy.</p>`;
+
+  document.getElementById('app').innerHTML = html;
+  lastHit = null;
+}
+
+const findMod = id => state.tracks[state.active].modules.find(m => m.id === id);
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.tagName === 'FORM') return;
+  const act = el.dataset.act, m = el.dataset.m && findMod(el.dataset.m);
+  if (act === 'tab') state.active = el.dataset.k;
+  else if (act === 'toggle') m.open = !m.open;
+  else if (act === 'cycle') {
+    const t = m.topics.find(x => x.id === el.dataset.t);
+    t.status = (t.status + 1) % 3;
+    t.doneAt = t.status === 2 ? toISO(new Date()) : null;
+    lastHit = t.id;
+    if (t.status === 1) toast(pick(HUNT_LINES), show(t.name));
+    else if (t.status === 2) {
+      flash();
+      const weekDone = m.topics.every(x => x.status === 2);
+      const st = stats(state.active);
+      if (st.d === st.t) toast('☠ Mission accomplished.', `${SYLLABUS[state.active].name} — every contract executed. File closed.`, true);
+      else if (weekDone) toast(`${m.title.split(' · ')[0]} cleared.`, 'Not a single target left standing.', true);
+      else toast(isExam(t.name) ? pick(EXAM_LINES) : pick(KILL_LINES), `${st.d} executed · ${st.t - st.d} remaining`);
+    }
+  }
+  else if (act === 'del') m.topics = m.topics.filter(x => x.id !== el.dataset.t);
+  else if (act === 'delmod') {
+    if (!confirm(`Delete "${m.title}" and all its topics?`)) return;
+    const tr = state.tracks[state.active];
+    tr.modules = tr.modules.filter(x => x !== m);
+  }
+  else if (act === 'edit') editing = !editing;
+  else if (act === 'export') {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `learning-path-${TODAY}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+    return;
+  }
+  else if (act === 'import') { document.getElementById('file').click(); return; }
+  else if (act === 'reset') {
+    if (!confirm('Reset everything back to the starting syllabus? Your progress will be cleared.')) return;
+    state = freshState();
+  }
+  save(); render();
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, act = f.dataset.act;
+  if (act === 'add') {
+    const name = f.name.value.trim();
+    if (name) findMod(f.dataset.m).topics.push({ id: uid(), name, status: 0, doneAt: null, date: null });
+  } else if (act === 'addmod') {
+    const title = f.title.value.trim();
+    if (title) state.tracks[state.active].modules.push({ id: uid(), phase: null, title, start: null, end: null, open: true, topics: [] });
+  }
+  save(); render();
+});
+
+document.getElementById('file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data.tracks || !data.tracks.excel || !data.tracks.english) throw new Error();
+    state = data; save(); render();
+  } catch (err) { alert('That file is not a valid Learning Path backup.'); }
+});
+
+render();
+
+// Offline support: lets the installed app open with no internet.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+// Ask the browser not to clear saved progress when storage runs low.
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>
